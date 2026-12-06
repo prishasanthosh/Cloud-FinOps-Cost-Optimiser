@@ -1,0 +1,16 @@
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build output
+bin/
+obj/
+
+# Local configuration and secrets
+appsettings.json
+.env
+
+# Keep example configuration
+!appsettings.example.json
