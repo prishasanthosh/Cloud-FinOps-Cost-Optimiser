@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CloudFinOpsCostOptimiser.Tests/CloudFinOpsCostOptimiser.Tests.csproj" />
+  <Project Path="CloudFinOpsCostOptimiser/CloudFinOpsCostOptimiser.csproj" />
+</Solution>
