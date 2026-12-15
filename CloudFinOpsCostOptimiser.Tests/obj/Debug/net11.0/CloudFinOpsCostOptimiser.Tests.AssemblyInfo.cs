@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CloudFinOpsCostOptimiser.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+955a9d79a9f01ae468750087bf9858cd72c46260")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+618584c5b255697a72b2ad4792929951ddcbf0b0")]
 [assembly: System.Reflection.AssemblyProductAttribute("CloudFinOpsCostOptimiser.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CloudFinOpsCostOptimiser.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
