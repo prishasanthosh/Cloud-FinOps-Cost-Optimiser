@@ -145,3 +145,5 @@ C:\Users\sandy\OneDrive\Desktop\CloudFinOps\CloudFinOpsCostOptimiser\CloudFinOps
 C:\Users\sandy\OneDrive\Desktop\CloudFinOps\CloudFinOpsCostOptimiser\CloudFinOpsCostOptimiser.Tests\obj\Debug\net11.0\CloudFinOpsCostOptimiser.Tests.pdb
 C:\Users\sandy\OneDrive\Desktop\CloudFinOps\CloudFinOpsCostOptimiser\CloudFinOpsCostOptimiser.Tests\obj\Debug\net11.0\CloudFinOpsCostOptimiser.Tests.genruntimeconfig.cache
 C:\Users\sandy\OneDrive\Desktop\CloudFinOps\CloudFinOpsCostOptimiser\CloudFinOpsCostOptimiser.Tests\obj\Debug\net11.0\ref\CloudFinOpsCostOptimiser.Tests.dll
+C:\Users\sandy\OneDrive\Desktop\CloudFinOps\CloudFinOpsCostOptimiser\CloudFinOpsCostOptimiser.Tests\bin\Debug\net11.0\appsettings.json
+C:\Users\sandy\OneDrive\Desktop\CloudFinOps\CloudFinOpsCostOptimiser\CloudFinOpsCostOptimiser.Tests\obj\Debug\net11.0\CloudFinOpsCostOptimiser.Tests.sourcelink.json
