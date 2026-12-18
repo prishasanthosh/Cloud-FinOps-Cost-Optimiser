@@ -78,6 +78,52 @@ namespace CloudFinOpsCostOptimiser.Tests
         }
 
         [Test]
+        public void TeamAllocationAndResourceSummary_NonTeamTagDoesNotDuplicateCost()
+        {
+            string suffix = Guid.NewGuid().ToString("N")[..8];
+            var account = _accountResourceService.RegisterCloudAccount($"TAG-ACC-{suffix}", $"Tag Account {suffix}", "AWS");
+            _createdAccountIds.Add(account.AccountId);
+            var team = _accountResourceService.RegisterTeam($"TagTeam-{suffix}", "Tag Owner", "tag@finops.com");
+            _createdTeamIds.Add(team.TeamId);
+            var resource = _accountResourceService.RegisterResource(
+                account.AccountId, $"tagged-res-{suffix}", $"Tagged Resource {suffix}", "Compute VM", "ap-south-1");
+            _createdResourceIds.Add(resource.ResourceId);
+
+            var teamTag = _accountResourceService.TagResource(resource.ResourceId, "team", team.TeamName);
+            _createdTagIds.Add(teamTag.TagId);
+            var metadataTag = _accountResourceService.TagResource(resource.ResourceId, "env", $"Production-{suffix}");
+            _createdTagIds.Add(metadataTag.TagId);
+
+            DateTime usageDate = new DateTime(2099, 12, 10);
+            _costService.AddDailyCostRecord(resource.ResourceId, usageDate, 375.00m, 60.00m);
+
+            List<TeamMonthlyCostReport> allocation = _costService.GetTeamCostAllocations("2099-12");
+            Assert.That(allocation, Has.Count.EqualTo(1));
+            Assert.That(allocation[0].TeamName, Is.EqualTo(team.TeamName));
+            Assert.That(allocation[0].MonthToDateCost, Is.EqualTo(375.00m));
+
+            List<TeamMonthlyCostReport> reportR1 = _reportService.GetMonthToDateCostPerTeam("2099-12");
+            Assert.That(reportR1, Has.Count.EqualTo(1));
+            Assert.That(reportR1[0].TeamName, Is.EqualTo(team.TeamName));
+            Assert.That(reportR1[0].MonthToDateCost, Is.EqualTo(375.00m));
+
+            using SqlConnection conn = DbConnectionUtil.GetConnection();
+            using var cmd = new SqlCommand(@"
+                SELECT COUNT(*), MAX(team_name), MAX(total_cost)
+                FROM dbo.vw_ResourceCostSummary
+                WHERE resource_id = @resourceId;", conn);
+            cmd.Parameters.AddWithValue("@resourceId", resource.ResourceId);
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                Assert.That(reader.Read(), Is.True);
+                Assert.That(reader.GetInt32(0), Is.EqualTo(1));
+                Assert.That(reader.GetString(1), Is.EqualTo(team.TeamName));
+                Assert.That(reader.GetDecimal(2), Is.EqualTo(375.00m));
+            }
+            Assert.That(_accountResourceService.GetAllocatedTeamForResource(resource.ResourceId), Is.EqualTo(team.TeamName));
+        }
+
+        [Test]
         public void TC06_ReportR2AndR3_TopExpensiveResourcesAndSavingsSummary_ReturnExpectedResults()
         {
             List<ExpensiveResourceReport> topResources = _reportService.GetTopTenExpensiveResources();

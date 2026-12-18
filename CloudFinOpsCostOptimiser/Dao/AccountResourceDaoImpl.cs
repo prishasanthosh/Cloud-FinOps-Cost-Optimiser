@@ -306,11 +306,19 @@ namespace CloudFinOpsCostOptimiser.Dao
         public string GetAllocatedTeamNameForResource(int resourceId)
         {
             const string sql = @"
-                SELECT TOP 1 COALESCE(tm.team_name, N'Unallocated')
+                SELECT COALESCE(teamAlloc.team_name, N'Unallocated')
                 FROM dbo.Resources r
-                LEFT JOIN dbo.ResourceTags rt ON r.resource_id = rt.resource_id
-                LEFT JOIN dbo.Tags tg ON rt.tag_id = tg.tag_id AND LOWER(tg.tag_key) = 'team'
-                LEFT JOIN dbo.Teams tm ON tg.team_id = tm.team_id
+                OUTER APPLY (
+                    SELECT TOP 1 tm.team_id, tm.team_name
+                    FROM dbo.ResourceTags rt
+                    INNER JOIN dbo.Tags tg
+                        ON tg.tag_id = rt.tag_id
+                       AND LOWER(tg.tag_key) = 'team'
+                    INNER JOIN dbo.Teams tm
+                        ON tm.team_id = tg.team_id
+                    WHERE rt.resource_id = r.resource_id
+                    ORDER BY rt.tag_id DESC
+                ) teamAlloc
                 WHERE r.resource_id = @resId;";
 
             using SqlCommand cmd = new SqlCommand(sql, _connection);

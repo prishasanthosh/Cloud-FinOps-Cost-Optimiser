@@ -172,10 +172,18 @@ SELECT
     SUM(dcr.cost_amount) AS total_cost
 FROM dbo.DailyCostRecords dcr
 INNER JOIN dbo.Resources r ON dcr.resource_id = r.resource_id
-LEFT JOIN dbo.ResourceTags rt ON r.resource_id = rt.resource_id
-LEFT JOIN dbo.Tags tg ON rt.tag_id = tg.tag_id AND LOWER(tg.tag_key) = 'team'
-LEFT JOIN dbo.Teams tm ON tg.team_id = tm.team_id
-GROUP BY COALESCE(tm.team_name, N'Unallocated'), FORMAT(dcr.usage_date, 'yyyy-MM');
+OUTER APPLY (
+    SELECT TOP 1 tm.team_id, tm.team_name
+    FROM dbo.ResourceTags rt
+    INNER JOIN dbo.Tags tg
+        ON tg.tag_id = rt.tag_id
+       AND LOWER(tg.tag_key) = 'team'
+    INNER JOIN dbo.Teams tm
+        ON tm.team_id = tg.team_id
+    WHERE rt.resource_id = r.resource_id
+    ORDER BY rt.tag_id DESC
+) teamAlloc
+GROUP BY COALESCE(teamAlloc.team_name, N'Unallocated'), FORMAT(dcr.usage_date, 'yyyy-MM');
 GO
 
 CREATE VIEW dbo.vw_ResourceCostSummary AS
@@ -185,20 +193,28 @@ SELECT
     r.resource_name,
     r.resource_type,
     ca.account_name,
-    COALESCE(tm.team_name, N'Unallocated') AS team_name,
+    COALESCE(teamAlloc.team_name, N'Unallocated') AS team_name,
     COALESCE(SUM(dcr.cost_amount), 0.00) AS total_cost,
     COALESCE(AVG(dcr.avg_utilisation), 0.00) AS overall_avg_utilisation
 FROM dbo.Resources r
 INNER JOIN dbo.CloudAccounts ca ON r.account_id = ca.account_id
 LEFT JOIN dbo.DailyCostRecords dcr ON r.resource_id = dcr.resource_id
-LEFT JOIN dbo.ResourceTags rt ON r.resource_id = rt.resource_id
-LEFT JOIN dbo.Tags tg ON rt.tag_id = tg.tag_id AND LOWER(tg.tag_key) = 'team'
-LEFT JOIN dbo.Teams tm ON tg.team_id = tm.team_id
+OUTER APPLY (
+    SELECT TOP 1 tm.team_id, tm.team_name
+    FROM dbo.ResourceTags rt
+    INNER JOIN dbo.Tags tg
+        ON tg.tag_id = rt.tag_id
+       AND LOWER(tg.tag_key) = 'team'
+    INNER JOIN dbo.Teams tm
+        ON tm.team_id = tg.team_id
+    WHERE rt.resource_id = r.resource_id
+    ORDER BY rt.tag_id DESC
+) teamAlloc
 GROUP BY
     r.resource_id,
     r.resource_code,
     r.resource_name,
     r.resource_type,
     ca.account_name,
-    COALESCE(tm.team_name, N'Unallocated');
+    COALESCE(teamAlloc.team_name, N'Unallocated');
 GO
